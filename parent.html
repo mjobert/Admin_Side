@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Parents</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="dashboard-container">
+  <aside class="sidebar open">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <img src="ayusan es.jpg" alt="School Logo">
+        </div>
+      <div class="sidebar-title">Admin Panel</div>
+    </div>
+
+    <!-- Sidebar Profile -->
+    <div class="sidebar-profile">
+      <img src="" alt="Admin" class="profile-img" id="sidebarProfilePic">
+      <div class="profile-name" id="sidebarProfileName">Admin Name</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="students.html" class="nav-item">Students</a>
+      <a href="responses.html" class="nav-item">Responses</a>
+      <a href="results.html" class="nav-item">Results</a>
+      <a href="parent.html" class="nav-item active">Parents</a>
+      <a href="archived_students.html" class="nav-item">Archived Students</a>
+    </nav>
+  </aside>
+
+  <div class="main-content sidebar-open">
+    <header class="header">
+      <div class="header-left">
+        <button class="menu-toggle">☰</button>
+        <h2>Parents</h2>
+      </div>
+
+      <!-- Header Right with Profile -->
+      <div class="header-right">
+        <div class="profile-dropdown">
+          <img src="" alt="Admin" class="header-profile-img" id="headerProfilePic">
+          <div class="profile-menu">
+            <div class="profile-menu-name" id="headerProfileName">Admin Name</div>
+            <li class="profile-menu-item" onclick="showAdminProfile()">My Profile</li>
+            <button class="profile-menu-item logout-btn" onclick="logout()">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <h1 class="page-title">Parent Accounts</h1>
+
+      <div class="table-container">
+        <div class="table-header">
+          <div></div>
+          <button id="addParentBtn" class="btn btn-primary-sm">+ Add Parent</button>
+        </div>
+
+        <!-- Parents Table -->
+        <table class="table" id="parentsTable">
+          <thead>
+            <tr>
+              <th>Parent Name</th>
+              <th>Username</th>
+              <th>Child Name</th>
+              <th>Grade</th>
+              <th>Section</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="parentTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Controls -->
+      <div class="pagination">
+        <button id="prevPage" class="btn" disabled>Prev</button>
+        <span id="pageInfo">Page 1 of 1</span>
+        <button id="nextPage" class="btn">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Add/Edit -->
+<div id="parentModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add Parent</div>
+      <button class="close-btn" id="closeModal">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="parentForm">
+        <input type="hidden" id="parentId" />
+        <div class="form-group">
+          <label>Parent Name</label>
+          <input type="text" id="parentName" required />
+        </div>
+        <div class="form-group">
+          <label>Username (email or handle)</label>
+          <input type="text" id="username" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" required />
+        <div class="form-group">
+        </div>
+            <div id="childrenContainer">
+            <div class="child-entry">
+             <label>Child Name</label>
+             <input type="text" class="childName" placeholder="Enter child full name" required />
+             </div>
+        </div>
+
+      <button type="button" id="addChildBtn" class="btn btn-secondary" style="margin-top:10px;">+ Add Another Child</button>
+          </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelModal">Cancel</button>
+          <button type="submit" class="btn btn-primary-sm">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Profile Modal -->
+<div id="adminModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">Admin Profile</h2>
+      <span id="closeAdminModal" class="close">&times;</span>
+    </div>
+    
+    <div class="modal-body">
+      <div class="profile-section">
+        <div class="profile-pic-container">
+          <img id="adminProfilePic" src="assets/admin.jpg" alt="Profile Picture">
+          <div class="profile-pic-overlay"><span>Click to change</span></div>
+        </div>
+        <input type="file" id="profileImageInput" accept="image/*" style="display:none;">
+        <p class="profile-pic-hint">Click image to upload (max 2MB)</p>
+      </div>
+
+      <div class="form-group"><label>Full Name</label>
+        <input type="text" id="adminName" class="admin-field" readonly>
+      </div>
+      <div class="form-group"><label>Email</label>
+        <input type="email" id="adminEmail" class="admin-field" readonly>
+      </div>
+      <div class="form-group"><label>Contact Number</label>
+        <input type="text" id="adminContact" class="admin-field" readonly>
+      </div>
+      <div class="form-group"><label>Role</label>
+        <input type="text" id="adminRole" class="admin-field" readonly>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="editAdminBtn" class="btn btn-primary-sm">Edit Profile</button>
+      <button id="saveAdminBtn" class="btn btn-primary-sm" style="display:none;">Save Changes</button>
+    </div>
+  </div>
+</div>
+<style>
+  /* Modal Styling */
+  .modal { 
+    display: none; 
+    position: fixed; 
+    inset: 0; 
+    background: rgba(0,0,0,.5); 
+    z-index: 2000; 
+    align-items: center; 
+    justify-content: center; 
+  }
+  .modal.show { display: flex; }
+  .modal-content { 
+    background: white; 
+    border-radius: 12px; 
+    width: 90%; 
+    max-width: 520px; 
+    max-height: 80vh; 
+    overflow: auto; 
+  }
+  .modal-header, .modal-footer { 
+    padding: 20px; 
+    border-bottom: 1px solid #e5e7eb; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+  }
+  .modal-footer { 
+    border-top: 1px solid #e5e7eb; 
+    border-bottom: none; 
+  }
+  .modal-body { padding: 20px; }
+  .close-btn { 
+    background: none; 
+    border: none; 
+    font-size: 22px; 
+    cursor: pointer; 
+    color: #6b7280; 
+  }
+  .form-group { margin-bottom: 15px; }
+  .form-group label { 
+    display: block; 
+    margin-bottom: 6px; 
+    font-weight: 500; 
+  }
+  .form-group input { 
+    width: 100%; 
+    padding: 8px; 
+    border: 1px solid #ccc; 
+    border-radius: 6px; 
+  }
+
+  /* Pagination Styling */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding: 20px;
+    margin-top: 10px;
+  }
+  .pagination .btn {
+    padding: 10px 20px;
+    border: none;
+    background: #4F46E5;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 500;
+  }
+  .pagination .btn:hover:not(:disabled) {
+    background: #4338CA;
+  }
+  .pagination .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #9CA3AF;
+  }
+  #pageInfo {
+    font-weight: 500;
+    color: #374151;
+    min-width: 120px;
+    text-align: center;
+  }
+</style>
+
+<script src="main.js"></script>
+<script type="module" src="parent.js"></script>
+<script type="module" src="adminProfile.js"></script>
+</body>
+</html>

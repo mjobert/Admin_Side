@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Results</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="dashboard-container">
+  <!-- Sidebar -->
+  <aside class="sidebar open">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <img src="ayusan es.jpg" alt="School Logo">
+        </div>
+      <div class="sidebar-title">Admin Panel</div>
+    </div>
+
+    <!-- Sidebar Profile -->
+    <div class="sidebar-profile">
+      <img src="" alt="Admin" class="profile-img" id="sidebarProfilePic">
+      <div class="profile-name" id="sidebarProfileName">Admin Name</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item">Dashboard</a>
+      <a href="students.html" class="nav-item">Students</a>
+      <a href="responses.html" class="nav-item">Responses</a>
+      <a href="results.html" class="nav-item active">Results</a>
+      <a href="parent.html" class="nav-item">Parents</a>
+      <a href="archived_students.html" class="nav-item">Archived Students</a>
+    </nav>
+  </aside>
+
+  <div class="main-content sidebar-open">
+    <header class="header">
+      <div class="header-left">
+        <button class="menu-toggle">☰</button>
+        <h2>Results</h2>
+      </div>
+      <!-- Header Right with Profile -->
+      <div class="header-right">
+        <div class="profile-dropdown">
+          <img src="" alt="Admin" class="header-profile-img" id="headerProfilePic">
+          <div class="profile-menu">
+            <div class="profile-menu-name" id="headerProfileName">Admin Name</div>
+            <li class="profile-menu-item" onclick="showAdminProfile()">My Profile</li>
+            <button class="profile-menu-item logout-btn" onclick="logout()">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <h1 class="page-title">Assessment Results</h1>
+
+      <div class="table-container">
+        <!-- Table Header with Filters and Actions -->
+        <div class="table-header">
+          <div class="filter-group">
+            <label for="reportMonth">Select Month:</label>
+            <select id="reportMonth" class="filter-select">
+              <option value="">All months</option>
+              <option value="0">January</option>
+              <option value="1">February</option>
+              <option value="2">March</option>
+              <option value="3">April</option>
+              <option value="4">May</option>
+              <option value="5">June</option>
+              <option value="6">July</option>
+              <option value="7">August</option>
+              <option value="8">September</option>
+              <option value="9">October</option>
+              <option value="10">November</option>
+              <option value="11">December</option>
+            </select>           
+          </div>
+
+          <div class="filter-group">
+            <label for="reportYear">Select Year:</label>
+            <select id="reportYear" class="filter-select">
+              <option value="">All Years</option>
+              <option value="0">2025</option>
+              <option value="1">2026</option>
+              <option value="2">2027</option>
+              <option value="3">2028</option>
+              <option value="4">2029</option>
+              <option value="5">2030</option>
+              <option value="6">2031</option>
+              <option value="7">2032</option>
+              <option value="8">2033</option>
+              <option value="9">2034</option>
+              <option value="10">2035</option>
+            </select>
+          </div>
+
+
+           <div class="filter-group">
+            <label for="reportMonth">Select Grade Level:</label>
+            <select id="reportGrade">
+              <option value="all">All Grades</option>
+              <option value="4">Grade 4</option>
+              <option value="5">Grade 5</option>
+              <option value="6">Grade 6</option>
+           </select>
+            </div>
+          
+        
+
+          <button class="btn btn-primary-sm" onclick="generateReport()">⬇ Download Report</button>
+        </div>
+        <!-- Results Table -->
+        <table class="table" id="resultsTable">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Controls -->
+      <div class="pagination">
+        <button id="prevPage" class="btn" disabled>Prev</button>
+        <span id="pageInfo">Page 1 of 1</span>
+        <button id="nextPage" class="btn">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Results Modal -->
+<div id="resultModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Result Details</div>
+      <button class="close-btn" id="closeResultModal">×</button>
+    </div>
+    <div class="modal-body">
+      <canvas id="resultsChart" style="width:100%; height:300px;"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Profile Modal -->
+<div id="adminModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">Admin Profile</h2>
+      <span id="closeAdminModal" class="close">&times;</span>
+    </div>
+    
+    <div class="modal-body">
+      <div class="profile-section">
+        <div class="profile-pic-container">
+          <img id="adminProfilePic" src="assets/admin.jpg" alt="Profile Picture">
+          <div class="profile-pic-overlay"><span>Click to change</span></div>
+        </div>
+        <input type="file" id="profileImageInput" accept="image/*" style="display:none;">
+        <p class="profile-pic-hint">Click image to upload (max 2MB)</p>
+      </div>
+
+      <div class="form-group"><label>Full Name</label>
+        <input type="text" id="adminName" class="admin-field" readonly>
+      </div>
+      <div class="form-group"><label>Email</label>
+        <input type="email" id="adminEmail" class="admin-field" readonly>
+      </div>
+      <div class="form-group"><label>Contact Number</label>
+        <input type="text" id="adminContact" class="admin-field" readonly>
+      </div>
+      <div class="form-group"><label>Role</label>
+        <input type="text" id="adminRole" class="admin-field" readonly>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="editAdminBtn" class="btn btn-primary-sm">Edit Profile</button>
+      <button id="saveAdminBtn" class="btn btn-primary-sm" style="display:none;">Save Changes</button>
+    </div>
+  </div>
+</div>
+<style>
+  /* Modal Styling */
+  .modal { 
+    display: none; 
+    position: fixed; 
+    inset: 0; 
+    background: rgba(0,0,0,.5); 
+    z-index: 2000; 
+    align-items: center; 
+    justify-content: center; 
+  }
+  .modal.show { display: flex; }
+  .modal-content { 
+    background: white; 
+    border-radius: 12px; 
+    width: 90%; 
+    max-width: 520px; 
+    max-height: 80vh; 
+    overflow: auto; 
+  }
+  .modal-header, .modal-footer { 
+    padding: 20px; 
+    border-bottom: 1px solid #e5e7eb; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+  }
+  .modal-footer { 
+    border-top: 1px solid #e5e7eb; 
+    border-bottom: none; 
+  }
+  .modal-body { padding: 20px; }
+  .close-btn { 
+    background: none; 
+    border: none; 
+    font-size: 22px; 
+    cursor: pointer; 
+    color: #6b7280; 
+  }
+
+  /* Pagination Styling */
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding: 20px;
+    margin-top: 10px;
+  }
+  .pagination .btn {
+    padding: 10px 20px;
+    border: none;
+    background: #4F46E5;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 500;
+  }
+  .pagination .btn:hover:not(:disabled) {
+    background: #4338CA;
+  }
+  .pagination .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #9CA3AF;
+  }
+  #pageInfo {
+    font-weight: 500;
+    color: #374151;
+    min-width: 120px;
+    text-align: center;
+  }
+
+  /* Filter Group Styling */
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .filter-group label {
+    font-weight: 500;
+    color: #374151;
+  }
+  .filter-select {
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: white;
+    color: #374151;
+    cursor: pointer;
+  }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="main.js"></script>
+<script type="module" src="results.js"></script>
+
+</body>
+</html>
